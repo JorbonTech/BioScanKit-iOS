@@ -169,6 +169,8 @@ struct CardSelectionPaywallView<Hero: View>: View {
         switch store.operation {
         case .failed, .loadingProducts, .restoring:
             StoreStatusBanner(store: store, configuration: configuration)
+        case .idle where store.products.isEmpty && store.hasFinishedProductsLoad:
+            StoreStatusBanner(store: store, configuration: configuration)
         default:
             EmptyView()
         }

@@ -19,6 +19,10 @@ public final class PaywallStore: ObservableObject {
     @Published public var selectedProductID: String?
     /// 供事件桥接读取系统错误码，不改变现有 PaywallEvent 的关联值接口。
     public private(set) var lastPurchaseError: NSError?
+    /// 商品为空/不完整时的诊断信息，供事件桥接读取原因。
+    public private(set) var lastProductsLoadDiagnostics: BillingProductsLoadDiagnostics?
+    /// 至少完成过一次商品加载尝试（成功或失败）。
+    public private(set) var hasFinishedProductsLoad = false
 
     public let configuration: PaywallConfiguration
     public let recoveryCoordinator: PurchaseRecoveryCoordinator?
@@ -92,6 +96,8 @@ public final class PaywallStore: ObservableObject {
     public func load() async {
         notice = nil
         operation = .loadingProducts
+        hasFinishedProductsLoad = false
+        lastProductsLoadDiagnostics = nil
         do {
             async let loadedProducts = billingClient.loadProducts(
                 identifiers: configuration.catalog.products.map(\.id)
@@ -116,9 +122,30 @@ public final class PaywallStore: ObservableObject {
             } else {
                 productsState = "partial"
             }
+            let missingIDs = configuration.catalog.products
+                .map(\.id)
+                .filter { products[$0] == nil }
+            if let diagnostics = billingClient.lastProductsLoadDiagnostics {
+                lastProductsLoadDiagnostics = diagnostics
+            } else if !missingIDs.isEmpty {
+                lastProductsLoadDiagnostics = BillingProductsLoadDiagnostics(
+                    reason: products.isEmpty ? "no_products_returned" : "partial_products",
+                    requestedProductIDs: configuration.catalog.products.map(\.id),
+                    missingProductIDs: missingIDs
+                )
+            }
+            hasFinishedProductsLoad = true
             actions.track(.productsLoaded(count: products.count, state: productsState))
         } catch {
             operation = .failed(message: error.localizedDescription)
+            let nsError = error as NSError
+            lastProductsLoadDiagnostics = billingClient.lastProductsLoadDiagnostics ?? BillingProductsLoadDiagnostics(
+                reason: "products_load_failed",
+                requestedProductIDs: configuration.catalog.products.map(\.id),
+                errorDomain: nsError.domain,
+                errorCode: nsError.code
+            )
+            hasFinishedProductsLoad = true
             actions.track(.productsLoadFailed(errorType: String(describing: error).split(separator: ":").first.map(String.init) ?? "unknown"))
         }
     }

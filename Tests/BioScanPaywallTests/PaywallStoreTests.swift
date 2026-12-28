@@ -71,8 +71,79 @@ final class PaywallStoreTests: XCTestCase {
         XCTAssertEqual(store.creditBalance.paid, 5)
     }
 
+    func testEmptyProductsExposeDiagnosticsAndFinishLoading() async {
+        var events: [PaywallEvent] = []
+        let diagnostics = BillingProductsLoadDiagnostics(
+            reason: "offering_missing_product",
+            offeringState: "loaded",
+            offeringID: "ofrng_default",
+            offeringProductIDs: ["other.product"],
+            requestedProductIDs: ["credits-5"],
+            missingProductIDs: ["credits-5"]
+        )
+        let store = makeStore(
+            transactionID: nil,
+            products: [],
+            diagnostics: diagnostics,
+            track: { events.append($0) }
+        )
+
+        await store.load()
+
+        XCTAssertTrue(store.products.isEmpty)
+        XCTAssertTrue(store.hasFinishedProductsLoad)
+        XCTAssertEqual(store.operation, .idle)
+        XCTAssertEqual(store.lastProductsLoadDiagnostics?.reason, "offering_missing_product")
+        XCTAssertEqual(store.lastProductsLoadDiagnostics?.offeringState, "loaded")
+        XCTAssertEqual(store.lastProductsLoadDiagnostics?.offeringProductIDs, ["other.product"])
+        XCTAssertTrue(events.contains(.productsLoaded(count: 0, state: "empty")))
+    }
+
+    func testEmptyProductsWithoutClientDiagnosticsUseFallbackReason() async {
+        let store = makeStore(transactionID: nil, products: [])
+
+        await store.load()
+
+        XCTAssertTrue(store.products.isEmpty)
+        XCTAssertEqual(store.lastProductsLoadDiagnostics?.reason, "no_products_returned")
+        XCTAssertEqual(store.lastProductsLoadDiagnostics?.missingProductIDs, ["credits-5"])
+    }
+
+    func testRetryAfterEmptyProductsPopulatesProductsAndClearsDiagnostics() async {
+        let client = DiagnosticBillingClient(
+            products: [],
+            diagnostics: BillingProductsLoadDiagnostics(
+                reason: "offerings_fetch_failed",
+                offeringState: "fetch_failed",
+                requestedProductIDs: ["credits-5"],
+                missingProductIDs: ["credits-5"],
+                errorDomain: "RevenueCat.ErrorCode",
+                errorCode: 23
+            )
+        )
+        let store = makeStore(transactionID: nil, client: client)
+
+        await store.load()
+        XCTAssertTrue(store.products.isEmpty)
+        XCTAssertEqual(store.lastProductsLoadDiagnostics?.errorCode, 23)
+
+        client.products = [
+            BillingProduct(id: "credits-5", localizedPrice: "$0.99", price: 0.99)
+        ]
+        client.diagnostics = nil
+
+        await store.load()
+
+        XCTAssertEqual(store.products["credits-5"]?.localizedPrice, "$0.99")
+        XCTAssertTrue(store.hasFinishedProductsLoad)
+        XCTAssertNil(store.lastProductsLoadDiagnostics)
+    }
+
     private func makeStore(
         transactionID: String?, pending: Bool = false, failure: NSError? = nil,
+        products: [BillingProduct]? = nil,
+        diagnostics: BillingProductsLoadDiagnostics? = nil,
+        client providedClient: DiagnosticBillingClient? = nil,
         track: @escaping @MainActor (PaywallEvent) -> Void = { _ in }
     ) -> PaywallStore {
         let product = PaywallProduct(
@@ -82,25 +153,32 @@ final class PaywallStoreTests: XCTestCase {
             subtitle: "Five identifications"
         )
         var nextFailure = failure
-        let client = ClosureBillingClient(
-            loadProducts: { _ in
-                [BillingProduct(id: product.id, localizedPrice: "$0.99", price: 0.99)]
-            },
-            purchase: { _ in
-                if let error = nextFailure {
-                    nextFailure = nil
-                    throw error
-                }
-                if pending { throw PurchasePendingError() }
-                return PurchaseResult(
-                    wasCancelled: false,
-                    transactionID: transactionID,
-                    entitlement: .standard
-                )
-            },
-            restorePurchases: { .standard },
-            refreshEntitlements: { .standard }
-        )
+        let client: any BillingClient
+        if let providedClient {
+            client = providedClient
+        } else if let products {
+            client = DiagnosticBillingClient(products: products, diagnostics: diagnostics)
+        } else {
+            client = ClosureBillingClient(
+                loadProducts: { _ in
+                    [BillingProduct(id: product.id, localizedPrice: "$0.99", price: 0.99)]
+                },
+                purchase: { _ in
+                    if let error = nextFailure {
+                        nextFailure = nil
+                        throw error
+                    }
+                    if pending { throw PurchasePendingError() }
+                    return PurchaseResult(
+                        wasCancelled: false,
+                        transactionID: transactionID,
+                        entitlement: .standard
+                    )
+                },
+                restorePurchases: { .standard },
+                refreshEntitlements: { .standard }
+            )
+        }
         let ledger = CreditLedger(
             configuration: CreditStorageConfiguration(
                 freeCredits: .remaining(key: "free", initialAllowance: 0),
@@ -127,4 +205,32 @@ final class PaywallStoreTests: XCTestCase {
             actions: PaywallActions(dismiss: {}, track: track)
         )
     }
+}
+
+
+@MainActor
+private final class DiagnosticBillingClient: BillingClient {
+    var products: [BillingProduct]
+    var diagnostics: BillingProductsLoadDiagnostics?
+
+    init(products: [BillingProduct], diagnostics: BillingProductsLoadDiagnostics?) {
+        self.products = products
+        self.diagnostics = diagnostics
+    }
+
+    var lastProductsLoadDiagnostics: BillingProductsLoadDiagnostics? {
+        diagnostics
+    }
+
+    func loadProducts(identifiers: [String]) async throws -> [BillingProduct] {
+        products.filter { identifiers.contains($0.id) }
+    }
+
+    func purchase(productID: String) async throws -> PurchaseResult {
+        PurchaseResult(wasCancelled: false, transactionID: nil, entitlement: .standard)
+    }
+
+    func restorePurchases() async throws -> EntitlementState { .standard }
+
+    func refreshEntitlements() async throws -> EntitlementState { .standard }
 }

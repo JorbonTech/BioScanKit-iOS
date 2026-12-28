@@ -123,6 +123,12 @@ struct LegacyINaturePaywallView<Hero: View>: View {
                 showsProgress: false,
                 showsRetry: true
             )
+        case .idle where store.products.isEmpty && store.hasFinishedProductsLoad:
+            statusBannerContent(
+                message: configuration.copy.noProductsTitle,
+                showsProgress: false,
+                showsRetry: true
+            )
         default:
             EmptyView()
         }

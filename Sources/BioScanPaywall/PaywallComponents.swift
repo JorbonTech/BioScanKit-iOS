@@ -50,6 +50,15 @@ struct StoreStatusBanner: View {
             if store.operation == .loadingProducts {
                 ProgressView()
                     .controlSize(.small)
+            } else if showsRetry {
+                Button(BioScanPaywallL10n.string("Retry")) {
+                    Task {
+                        await store.load()
+                    }
+                }
+                .font(.caption.weight(.bold))
+                .foregroundStyle(configuration.theme.accent)
+                .buttonStyle(.plain)
             }
         }
         .foregroundStyle(statusColor)
@@ -68,6 +77,8 @@ struct StoreStatusBanner: View {
             Image(systemName: "checkmark.circle.fill")
         case .loadingProducts, .purchasing, .restoring:
             Image(systemName: "arrow.triangle.2.circlepath")
+        case .idle where store.products.isEmpty && store.hasFinishedProductsLoad:
+            Image(systemName: "exclamationmark.triangle.fill")
         default:
             Image(systemName: "checkmark.shield.fill")
         }
@@ -91,9 +102,18 @@ struct StoreStatusBanner: View {
             message
         case .idle:
             store.products.isEmpty
-                ? configuration.copy.loadingStoreTitle
+                ? (store.hasFinishedProductsLoad
+                    ? configuration.copy.noProductsTitle
+                    : configuration.copy.loadingStoreTitle)
                 : "Secure purchase through the App Store"
         }
+    }
+
+    private var showsRetry: Bool {
+        if case .idle = store.operation {
+            return store.products.isEmpty && store.hasFinishedProductsLoad
+        }
+        return false
     }
 
     private var statusColor: Color {
@@ -102,6 +122,8 @@ struct StoreStatusBanner: View {
             configuration.theme.warning
         case .succeeded:
             configuration.theme.success
+        case .idle where store.products.isEmpty && store.hasFinishedProductsLoad:
+            configuration.theme.warning
         default:
             configuration.theme.accent
         }

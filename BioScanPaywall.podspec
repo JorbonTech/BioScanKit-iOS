@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name = 'BioScanPaywall'
-  s.version = '0.1.15'
+  s.version = '0.1.16'
   s.summary = 'Shared paywall and purchase state for BioScan apps.'
   s.homepage = 'https://github.com/JorbonTech/BioScanKit-iOS'
   s.license = { :type => 'Proprietary' }

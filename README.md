@@ -17,7 +17,7 @@ Host apps own recognition engines, navigation, analytics, credentials, product i
 ## CocoaPods integration
 
 ```ruby
-bioscan_source = { :git => 'https://github.com/JorbonTech/BioScanKit-iOS.git', :tag => '0.1.16' }
+bioscan_source = { :git => 'https://github.com/JorbonTech/BioScanKit-iOS.git', :tag => '0.1.17' }
 pod 'BioScanDesign', **bioscan_source
 pod 'BioScanCloudSync', **bioscan_source
 pod 'BioScanSettings', **bioscan_source
@@ -43,7 +43,7 @@ photo orientation and the pixel dimensions of the upright image. The returned re
 clipped to the image and rounded outward to whole pixels. A nil result lets the caller
 fall back to aspect-fill preview mapping.
 
-These APIs require BioScanKit 0.1.17 or later. Until the 0.1.17 tag is published, use a local checkout for these APIs and the 0.1.16 tag for the previous release.
+These APIs require BioScanKit 0.1.17 or later.
 
 ## Validation
 

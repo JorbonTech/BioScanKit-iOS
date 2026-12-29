@@ -17,7 +17,7 @@ Host apps own recognition engines, navigation, analytics, credentials, product i
 ## CocoaPods integration
 
 ```ruby
-bioscan_source = { :git => 'https://github.com/JorbonTech/BioScanKit-iOS.git', :tag => '0.1.17' }
+bioscan_source = { :git => 'https://github.com/JorbonTech/BioScanKit-iOS.git', :tag => '0.1.18' }
 pod 'BioScanDesign', **bioscan_source
 pod 'BioScanCloudSync', **bioscan_source
 pod 'BioScanSettings', **bioscan_source

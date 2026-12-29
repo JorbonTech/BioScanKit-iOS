@@ -22,13 +22,13 @@
     },
     {
       "id": "natureear",
-      "title": "NatureEar: Offline Sound ID",
-      "description": "离线野生动物声音识别，适合散步、徒步和观鸟",
+      "title": "BirdFM - 听声识鸟，窗边鸟鸣电台",
+      "description": "离线识别鸟叫，回听录音，记录每日来访",
       "imageName": "BirdShareAppLogo",
-      "backgroundColors": ["#F28A1A", "#FFC34A", "#C96512"],
+      "backgroundColors": ["#FFD54A", "#FFE79B", "#FFBC28"],
       "googlePlayURL": "https://play.google.com/store/apps/details?id=com.zhuoben.natureear",
       "appStoreURL": "https://apps.apple.com/cn/app/id6788026814",
-      "fallbackMessage": "Please search NatureEar Offline Sound ID in the App Store."
+      "fallbackMessage": "请在应用商店搜索 BirdFM。"
     },
     {
       "id": "mushroom",

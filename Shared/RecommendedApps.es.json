@@ -22,13 +22,13 @@
     },
     {
       "id": "natureear",
-      "title": "NatureEar: Offline Sound ID",
-      "description": "Identificacion offline de sonidos de fauna para paseos, senderismo y observacion de aves",
+      "title": "BirdFM: Identificador de aves",
+      "description": "Cantos y trinos sin conexión",
       "imageName": "BirdShareAppLogo",
-      "backgroundColors": ["#F28A1A", "#FFC34A", "#C96512"],
+      "backgroundColors": ["#FFD54A", "#FFE79B", "#FFBC28"],
       "googlePlayURL": "https://play.google.com/store/apps/details?id=com.zhuoben.natureear",
       "appStoreURL": "https://apps.apple.com/cn/app/id6788026814",
-      "fallbackMessage": "Please search NatureEar Offline Sound ID in the App Store."
+      "fallbackMessage": "Busca BirdFM en la tienda de aplicaciones."
     },
     {
       "id": "mushroom",

@@ -97,7 +97,7 @@
 "related.mushroom.action" = "Contrastar en una guía de setas";
 "related.mushroom.detail" = "Mr.Mushroom · guía sin conexión";
 "related.natureear.action" = "Identificar por el sonido";
-"related.natureear.detail" = "NatureEar · identificación de audio sin conexión";
+"related.natureear.detail" = "BirdFM · identificación de cantos sin conexión";
 "related.mrbird.action" = "Abrir una guía solo de aves";
 "related.mrbird.detail" = "Mr.Bird · foto y canto";
 "related.fish.action" = "Comparar con una guía de peces";

@@ -97,7 +97,7 @@
 "related.mushroom.action" = "Confronta in una guida ai funghi";
 "related.mushroom.detail" = "Mr.Mushroom · guida offline";
 "related.natureear.action" = "Identifica dal suono";
-"related.natureear.detail" = "NatureEar · riconoscimento audio offline";
+"related.natureear.detail" = "BirdFM · riconoscimento offline dei canti";
 "related.mrbird.action" = "Sfoglia una guida solo uccelli";
 "related.mrbird.detail" = "Mr.Bird · foto e canto";
 "related.fish.action" = "Confronta con una guida ai pesci";

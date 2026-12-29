@@ -97,7 +97,7 @@
 "related.mushroom.action" = "Vérifier dans un guide des champignons";
 "related.mushroom.detail" = "Mr.Mushroom · guide hors ligne";
 "related.natureear.action" = "Identifier par le son";
-"related.natureear.detail" = "NatureEar · reconnaissance audio hors ligne";
+"related.natureear.detail" = "BirdFM · chants d’oiseaux hors ligne";
 "related.mrbird.action" = "Parcourir un guide dédié aux oiseaux";
 "related.mrbird.detail" = "Mr.Bird · photo et chant";
 "related.fish.action" = "Comparer avec un guide des poissons";

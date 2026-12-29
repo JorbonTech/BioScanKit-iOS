@@ -97,7 +97,7 @@
 "related.mushroom.action" = "Cross-check in a mushroom guide";
 "related.mushroom.detail" = "Mr.Mushroom · offline field guide";
 "related.natureear.action" = "Identify by sound instead";
-"related.natureear.detail" = "NatureEar · offline sound ID";
+"related.natureear.detail" = "BirdFM · offline bird song ID";
 "related.mrbird.action" = "Browse a bird-only field guide";
 "related.mrbird.detail" = "Mr.Bird · photo ID and song notes";
 "related.fish.action" = "Check it against a fish guide";

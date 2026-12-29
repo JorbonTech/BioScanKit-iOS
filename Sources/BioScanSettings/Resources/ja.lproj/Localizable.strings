@@ -97,7 +97,7 @@
 "related.mushroom.action" = "きのこ図鑑で照合する";
 "related.mushroom.detail" = "Mr.Mushroom · オフライン図鑑";
 "related.natureear.action" = "音声で識別する";
-"related.natureear.detail" = "NatureEar · オフライン音声識別";
+"related.natureear.detail" = "BirdFM · オフラインで鳥の声を識別";
 "related.mrbird.action" = "鳥専用の図鑑を見る";
 "related.mrbird.detail" = "Mr.Bird · 写真識別とさえずり";
 "related.fish.action" = "魚の図鑑と照合する";

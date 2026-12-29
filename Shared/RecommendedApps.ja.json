@@ -22,13 +22,13 @@
     },
     {
       "id": "natureear",
-      "title": "NatureEar: Offline Sound ID",
-      "description": "散歩、ハイキング、バードウォッチング向けのオフライン野生動物サウンド識別",
+      "title": "BirdFM - 鳴き声でわかる野鳥図鑑",
+      "description": "鳥の声をオフラインで識別。窓辺の観察日記",
       "imageName": "BirdShareAppLogo",
-      "backgroundColors": ["#F28A1A", "#FFC34A", "#C96512"],
+      "backgroundColors": ["#FFD54A", "#FFE79B", "#FFBC28"],
       "googlePlayURL": "https://play.google.com/store/apps/details?id=com.zhuoben.natureear",
       "appStoreURL": "https://apps.apple.com/cn/app/id6788026814",
-      "fallbackMessage": "Please search NatureEar Offline Sound ID in the App Store."
+      "fallbackMessage": "アプリストアで「BirdFM」を検索してください。"
     },
     {
       "id": "mushroom",

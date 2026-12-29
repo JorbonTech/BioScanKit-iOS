@@ -30,6 +30,21 @@ Declare only the modules needed by the host app, then run `pod install` and open
 
 Shared recommendation data and icons live in `Shared/`. The `Scripts/copy_app_recommendations.sh` helper copies them into an app bundle during an Xcode build.
 
+## Adaptive layout and camera cropping
+
+Use `BioScanLayoutMode(size:)` from BioScanDesign with the page's available size in points.
+The expanded layout requires at least 620 × 560 pt. Below that threshold, a landscape window
+shorter than 600 pt uses shortLandscape. Other windows use compact. Each app can set a
+higher minimum width for pages with long labels or multiple controls.
+
+In BioScanCapture, call `CropGeometry.uprightPixelRect(sensorRect:orientation:imageSize:)`
+with the normalized metadata rect from the preview layer at shutter time, the original
+photo orientation and the pixel dimensions of the upright image. The returned rect is
+clipped to the image and rounded outward to whole pixels. A nil result lets the caller
+fall back to aspect-fill preview mapping.
+
+These APIs require BioScanKit 0.1.17 or later. Until the 0.1.17 tag is published, use a local checkout for these APIs and the 0.1.16 tag for the previous release.
+
 ## Validation
 
 ```sh

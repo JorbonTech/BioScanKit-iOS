@@ -146,7 +146,8 @@ private struct LegacyINatureProcessingView: View {
     var body: some View {
         GeometryReader { proxy in
             let horizontalPadding: CGFloat = 22
-            let screenSize = UIScreen.main.bounds.size
+            let screenSize = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.screen.bounds.size
+                ?? CGSize(width: 390, height: 844)
             let layoutWidth = proxy.size.width > 260 ? proxy.size.width : screenSize.width
             let layoutHeight = proxy.size.height > 500 ? proxy.size.height : screenSize.height
             let availableWidth = max(layoutWidth - horizontalPadding * 2, 260)
@@ -300,21 +301,26 @@ private struct LegacyINatureProcessingView: View {
                 .frame(width: innerWidth, height: innerHeight)
                 .opacity(markersVisible ? 1 : 0)
 
-            ProcessingCornerMarkers(color: accent)
+            ProcessingCornerMarkers(color: accent, size: markerSize)
                 .frame(width: markerSize, height: markerSize)
                 .opacity(markersVisible ? 0.82 : 0)
                 .scaleEffect(markersVisible ? 1 : 0.985)
                 .overlay {
                     ProcessingCornerMarkers(
-                        color: accent.opacity((finalHighlight || waitingPulse) ? 0.30 : 0)
+                        color: accent.opacity((finalHighlight || waitingPulse) ? 0.30 : 0),
+                        size: markerSize + 10
                     )
                     .frame(width: markerSize + 10, height: markerSize + 10)
                     .scaleEffect((finalHighlight || waitingPulse) ? 1.025 : 1)
                 }
 
-            ProcessingFeaturePoints(progress: featureProgress, accent: accent)
-                .frame(width: innerWidth, height: innerHeight)
-                .clipShape(.rect(cornerRadius: 24))
+            ProcessingFeaturePoints(
+                progress: featureProgress,
+                accent: accent,
+                size: CGSize(width: innerWidth, height: innerHeight)
+            )
+            .frame(width: innerWidth, height: innerHeight)
+            .clipShape(.rect(cornerRadius: 24))
 
             scanBeam(height: innerHeight)
                 .frame(width: innerWidth, height: innerHeight)
@@ -426,16 +432,42 @@ private struct LegacyINatureProcessingView: View {
         setStatus(4)
         withAnimation(.easeInOut(duration: 0.45)) {
             finalHighlight = false
+            beamVisible = false
         }
-        beamProgress = 0
-        withAnimation(.linear(duration: 2.2).repeatForever(autoreverses: false)) {
-            beamProgress = 1
-        }
+        try? await Task.sleep(nanoseconds: 450_000_000)
+        guard !Task.isCancelled else { return }
+
         withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) {
             waitingPulse = true
         }
         withAnimation(.easeInOut(duration: 3.6).repeatForever(autoreverses: true)) {
             featureProgress = 0.98
+        }
+
+        // Fade the beam out at the bottom and back in at the top each cycle.
+        // A plain repeatForever animation snaps from the end back to the start
+        // while still visible, which is the visible jump reported in APP-392.
+        while !Task.isCancelled {
+            beamProgress = 0
+            withAnimation(.easeIn(duration: 0.12)) {
+                beamVisible = true
+            }
+            withAnimation(.linear(duration: 2.2)) {
+                beamProgress = 1
+            }
+            do {
+                try await Task.sleep(nanoseconds: 2_200_000_000)
+            } catch {
+                return
+            }
+            withAnimation(.easeOut(duration: 0.2)) {
+                beamVisible = false
+            }
+            do {
+                try await Task.sleep(nanoseconds: 200_000_000)
+            } catch {
+                return
+            }
         }
     }
 
@@ -493,25 +525,23 @@ private struct ProcessingProgressRail: View {
     let trackColor: Color
 
     var body: some View {
-        GeometryReader { proxy in
-            let width = max(proxy.size.width, 1)
-            ZStack(alignment: .leading) {
-                Capsule()
-                    .fill(trackColor)
-                    .frame(height: 4)
-                Capsule()
-                    .fill(accent.opacity(0.92))
-                    .frame(width: width * min(max(progress, 0), 1), height: 4)
-            }
+        ZStack(alignment: .leading) {
+            Capsule()
+                .fill(trackColor)
+                .frame(height: 4)
+            Capsule()
+                .fill(accent.opacity(0.92))
+                .frame(height: 4)
+                .scaleEffect(x: min(max(progress, 0), 1), y: 1, anchor: .leading)
         }
         .padding(.horizontal, 4)
-        .frame(height: 4)
     }
 }
 
 private struct ProcessingFeaturePoints: View {
     let progress: CGFloat
     let accent: Color
+    let size: CGSize
 
     private let points: [CGPoint] = [
         CGPoint(x: 0.24, y: 0.22),
@@ -525,7 +555,7 @@ private struct ProcessingFeaturePoints: View {
     ]
 
     var body: some View {
-        GeometryReader { proxy in
+        ZStack {
             ForEach(points.indices, id: \.self) { index in
                 let threshold = CGFloat(index + 1) / CGFloat(points.count + 1)
                 let visibleAmount = min(max((progress - threshold) * 5, 0), 1)
@@ -540,8 +570,8 @@ private struct ProcessingFeaturePoints: View {
                     .opacity(visibleAmount)
                     .scaleEffect(0.82 + visibleAmount * 0.18)
                     .position(
-                        x: proxy.size.width * points[index].x,
-                        y: proxy.size.height * points[index].y
+                        x: size.width * points[index].x,
+                        y: size.height * points[index].y
                     )
             }
         }
@@ -577,30 +607,28 @@ private struct ProcessingWaitingPill: View {
 
 private struct ProcessingCornerMarkers: View {
     let color: Color
+    let size: CGFloat
 
     var body: some View {
-        GeometryReader { proxy in
-            let size = proxy.size.width
-            let length = size * 0.12
+        let length = size * 0.12
+        Path { path in
+            path.move(to: CGPoint(x: 0, y: length))
+            path.addLine(to: .zero)
+            path.addLine(to: CGPoint(x: length, y: 0))
 
-            Path { path in
-                path.move(to: CGPoint(x: 0, y: length))
-                path.addLine(to: .zero)
-                path.addLine(to: CGPoint(x: length, y: 0))
+            path.move(to: CGPoint(x: size - length, y: 0))
+            path.addLine(to: CGPoint(x: size, y: 0))
+            path.addLine(to: CGPoint(x: size, y: length))
 
-                path.move(to: CGPoint(x: size - length, y: 0))
-                path.addLine(to: CGPoint(x: size, y: 0))
-                path.addLine(to: CGPoint(x: size, y: length))
+            path.move(to: CGPoint(x: 0, y: size - length))
+            path.addLine(to: CGPoint(x: 0, y: size))
+            path.addLine(to: CGPoint(x: length, y: size))
 
-                path.move(to: CGPoint(x: 0, y: size - length))
-                path.addLine(to: CGPoint(x: 0, y: size))
-                path.addLine(to: CGPoint(x: length, y: size))
-
-                path.move(to: CGPoint(x: size, y: size - length))
-                path.addLine(to: CGPoint(x: size, y: size))
-                path.addLine(to: CGPoint(x: size - length, y: size))
-            }
-            .stroke(color, lineWidth: 3)
+            path.move(to: CGPoint(x: size, y: size - length))
+            path.addLine(to: CGPoint(x: size, y: size))
+            path.addLine(to: CGPoint(x: size - length, y: size))
         }
+        .stroke(color, lineWidth: 3)
+        .frame(width: size, height: size)
     }
 }

@@ -17,12 +17,13 @@ Host apps own recognition engines, navigation, analytics, credentials, product i
 ## CocoaPods integration
 
 ```ruby
-pod 'BioScanDesign', :git => 'https://github.com/JorbonTech/BioScanKit-iOS.git', :tag => '0.1.10'
-pod 'BioScanCloudSync', :git => 'https://github.com/JorbonTech/BioScanKit-iOS.git', :tag => '0.1.10'
-pod 'BioScanSettings', :git => 'https://github.com/JorbonTech/BioScanKit-iOS.git', :tag => '0.1.10'
-pod 'BioScanCapture', :git => 'https://github.com/JorbonTech/BioScanKit-iOS.git', :tag => '0.1.10'
-pod 'BioScanPaywall', :git => 'https://github.com/JorbonTech/BioScanKit-iOS.git', :tag => '0.1.10'
-pod 'BioScanAnalytics', :git => 'https://github.com/JorbonTech/BioScanKit-iOS.git', :tag => '0.1.10'
+bioscan_source = { :git => 'https://github.com/JorbonTech/BioScanKit-iOS.git', :tag => '0.1.15' }
+pod 'BioScanDesign', **bioscan_source
+pod 'BioScanCloudSync', **bioscan_source
+pod 'BioScanSettings', **bioscan_source
+pod 'BioScanCapture', **bioscan_source
+pod 'BioScanPaywall', **bioscan_source
+pod 'BioScanAnalytics', **bioscan_source
 ```
 
 Declare only the modules needed by the host app, then run `pod install` and open the generated workspace.
